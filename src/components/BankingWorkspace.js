@@ -25,6 +25,13 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
 
   const replayGuardRef = useRef(new ReplayGuard());
   const seqRef = useRef(0);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages]);
 
   const getPairKeys = useCallback(
     (peerObj) => {
@@ -401,9 +408,16 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
                     >
                       <div className="msg-meta">
                         <span>
-                          {m.senderId} ({m.senderBranch}) · {m.msgType}
+                          {isIncoming ? `${m.senderId} · ` : "You · "}
+                          {m.msgType}
                         </span>
                         <span className={m.verified ? "ok-txt" : "bad-txt"}>
+                          {m.timestamp
+                            ? new Date(m.timestamp).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              }) + " · "
+                            : ""}
                           {m.verified ? "VERIFIED" : "FAILED"}
                         </span>
                       </div>
@@ -459,6 +473,7 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
                     </div>
                   );
                 })}
+                <div ref={messagesEndRef} />
               </div>
 
               <div className="composer-box">
