@@ -50,20 +50,20 @@ function Login({ onLoginSuccess }) {
 
           <div className="portal-specs">
             <div className="spec-item">
-              <strong>Confidentiality</strong>
-              <span>AES-128-CBC automatic end-to-end encryption per conversation</span>
+              <strong>Private Channels</strong>
+              <span>Direct 1-to-1 encrypted communication between branch officers</span>
             </div>
             <div className="spec-item">
-              <strong>Key Agreement</strong>
-              <span>Diffie-Hellman key derivation (no simultaneous login required)</span>
+              <strong>Branch Data Inquiries</strong>
+              <span>Request and verify account balances, statements, and KYC status</span>
             </div>
             <div className="spec-item">
-              <strong>Integrity &amp; Non-Repudiation</strong>
-              <span>AES-128-CBC-MAC &amp; ElGamal digital signatures</span>
+              <strong>Transfer Approvals</strong>
+              <span>Submit inter-branch fund transfer requests with official sign-off</span>
             </div>
             <div className="spec-item">
               <strong>Access Control</strong>
-              <span>Salted scrypt credentials, lockout protection &amp; session expiry</span>
+              <span>Role-based branch accounts with automatic session timeout</span>
             </div>
           </div>
         </section>
