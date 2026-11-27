@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+// Chocolaty System Theme Palette
+$bgDarkChocolate: #180f0a;
+$bgCocoa: #22150e;
+$cardChocolate: #2b1b13;
+$cardChocolateLight: #38241a;
+$cardBorder: rgba(217, 155, 100, 0.18);
+$cardBorderActive: rgba(223, 152, 98, 0.45);
+
+$accentCaramel: #c9804b;
+$accentCaramelHover: #df9862;
+$accentCaramelGlow: rgba(201, 128, 75, 0.35);
+$accentHoney: #f0b57e;
+$accentMilkChoc: #543728;
+
+$textCream: #faf2ea;
+$textMutedCream: #c4b1a2;
+$textDarkChoc: #1c1109;
+
+$codeBg: #150c07;
+$codeBorder: rgba(217, 155, 100, 0.15);
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: $textCream;
+}
+
+body {
+  background-color: $bgDarkChocolate;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+// Custom Chocolaty Scrollbar
+@mixin chocolate-scrollbar($width: 6px) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+  &::-webkit-scrollbar-track {
+    background: rgba(24, 15, 10, 0.5);
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #4a3022;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+    &:hover {
+      background: $accentCaramel;
+    }
+  }
+}
