@@ -202,6 +202,7 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
         amount: Number(amount) || 0,
         reference: reference.trim(),
       });
+      setReference(`REF-${Math.floor(1000 + Math.random() * 9000)}`);
     }
   };
 
@@ -262,9 +263,11 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
         if (other.msgType !== "TRANSFER_RESPONSE" || !other.verified) return false;
         try {
           const p = JSON.parse(other.plaintext);
+          if (p.requestId) return p.requestId === reqMsg.id;
           return (
-            p.requestId === reqMsg.id ||
-            (parsedReq.reference && p.reference === parsedReq.reference)
+            other.timestamp >= reqMsg.timestamp &&
+            parsedReq.reference &&
+            p.reference === parsedReq.reference
           );
         } catch {
           return false;
