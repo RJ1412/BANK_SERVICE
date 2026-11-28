@@ -206,7 +206,19 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
     }
   };
 
-  const handleReplyWithData = async (requestId, reqPayload) => {
+  const handleDataDecision = async (requestId, reqPayload, decision) => {
+    if (decision === "REJECTED") {
+      await sendEnvelope("DATA_RESPONSE", {
+        requestId,
+        decision: "REJECTED",
+        queryType: reqPayload.queryType,
+        accountId: reqPayload.accountId,
+        decidedBy: user.userId,
+        branchId: user.branchId,
+      });
+      return;
+    }
+
     const res = await fetch(apiUrl(`/api/accounts/${encodeURIComponent(reqPayload.accountId)}`), {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -220,6 +232,7 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
     if (reqPayload.queryType === "BALANCE") {
       reply = {
         requestId,
+        decision: "ACCEPTED",
         queryType: "BALANCE",
         accountId: account.accountId,
         holder: account.holder,
@@ -229,6 +242,7 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
     } else if (reqPayload.queryType === "HISTORY") {
       reply = {
         requestId,
+        decision: "ACCEPTED",
         queryType: "HISTORY",
         accountId: account.accountId,
         transactions: account.transactions,
@@ -236,6 +250,7 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
     } else {
       reply = {
         requestId,
+        decision: "ACCEPTED",
         queryType: "KYC",
         accountId: account.accountId,
         holder: account.holder,
@@ -284,7 +299,10 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
           return false;
         }
       });
-      if (match) return "REPLIED";
+      if (match) {
+        const p = JSON.parse(match.plaintext);
+        return p.decision || "ACCEPTED";
+      }
     }
     return null;
   };
@@ -295,6 +313,9 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
       return `Data Request: ${parsed.queryType} for Account ${parsed.accountId}`;
     }
     if (m.msgType === "DATA_RESPONSE") {
+      if (parsed.decision === "REJECTED") {
+        return `Data Request (${parsed.queryType} for ${parsed.accountId}): REJECTED by ${parsed.decidedBy} (${parsed.branchId})`;
+      }
       if (parsed.queryType === "BALANCE") {
         return `Account ${parsed.accountId} (${parsed.holder}) — Balance: ${parsed.currency} ${parsed.balance.toLocaleString()}`;
       }
@@ -428,18 +449,32 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
 
                       {isIncoming && m.verified && m.msgType === "DATA_REQUEST" && parsed && (
                         resolution ? (
-                          <div className="resolved-tag">Status: {resolution}</div>
+                          <div className={`resolved-tag ${resolution.toLowerCase()}`}>
+                            Decision: {resolution}
+                          </div>
                         ) : (
-                          <button
-                            type="button"
-                            className="inline-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleReplyWithData(m.id, parsed);
-                            }}
-                          >
-                            Reply with Branch Data ({parsed.accountId})
-                          </button>
+                          <div className="inline-actions">
+                            <button
+                              type="button"
+                              className="inline-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDataDecision(m.id, parsed, "ACCEPTED");
+                              }}
+                            >
+                              Accept &amp; Send Data
+                            </button>
+                            <button
+                              type="button"
+                              className="inline-btn reject"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDataDecision(m.id, parsed, "REJECTED");
+                              }}
+                            >
+                              Reject Request
+                            </button>
+                          </div>
                         )
                       )}
 
@@ -455,10 +490,10 @@ function BankingWorkspace({ token, user, privateKeys, onLogout }) {
                               className="inline-btn"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleTransferDecision(m.id, parsed, "APPROVED");
+                                handleTransferDecision(m.id, parsed, "ACCEPTED");
                               }}
                             >
-                              Approve Transfer
+                              Accept Transfer
                             </button>
                             <button
                               type="button"
